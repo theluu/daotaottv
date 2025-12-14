@@ -1,0 +1,7 @@
+# DDEV local development environment
+.ddev/
+
+# macOS system files
+.DS_Store
+.AppleDouble
+.LSOverride
