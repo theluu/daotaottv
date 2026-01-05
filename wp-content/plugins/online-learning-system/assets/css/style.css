@@ -1,0 +1,388 @@
+/**
+ * File: assets/css/style.css
+ * Main stylesheet for Online Learning System
+ */
+
+/* ========== General Styles ========== */
+.ols-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* ========== Buttons ========== */
+.ols-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    line-height: 1.4;
+}
+
+.ols-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.ols-btn:active {
+    transform: translateY(0);
+}
+
+.ols-btn-primary {
+    background: #007bff;
+    color: white;
+}
+
+.ols-btn-primary:hover {
+    background: #0056b3;
+    color: white;
+}
+
+.ols-btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.ols-btn-secondary:hover {
+    background: #545b62;
+    color: white;
+}
+
+.ols-btn-success {
+    background: #28a745;
+    color: white;
+}
+
+.ols-btn-danger {
+    background: #dc3545;
+    color: white;
+}
+
+.ols-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ========== Alerts ========== */
+.ols-alert {
+    padding: 15px 20px;
+    border-radius: 6px;
+    margin: 15px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.ols-alert i.dashicons {
+    font-size: 20px;
+}
+
+.ols-alert-warning {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    color: #856404;
+}
+
+.ols-alert-danger {
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    color: #721c24;
+}
+
+.ols-alert-success {
+    background: #d4edda;
+    border: 1px solid #c3e6cb;
+    color: #155724;
+}
+
+.ols-alert-info {
+    background: #d1ecf1;
+    border: 1px solid #bee5eb;
+    color: #0c5460;
+}
+
+/* ========== Wallet Styles ========== */
+.ols-wallet-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+.ols-wallet-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+}
+
+.ols-wallet-header h3 {
+    margin: 0 0 15px 0;
+    font-size: 24px;
+}
+
+.ols-balance {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+}
+
+.ols-balance-label {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+.ols-balance-amount {
+    font-size: 36px;
+    font-weight: bold;
+}
+
+.ols-wallet-info {
+    padding: 20px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.ols-wallet-info p {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #666;
+}
+
+/* ========== Transactions Table ========== */
+.ols-transactions-recent,
+.ols-transactions-full {
+    padding: 20px;
+}
+
+.ols-transactions-recent h4,
+.ols-transactions-full h3 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    font-size: 18px;
+    color: #333;
+}
+
+.ols-transactions-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.ols-transactions-table thead {
+    background: #f8f9fa;
+}
+
+.ols-transactions-table th {
+    padding: 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #666;
+    font-size: 14px;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.ols-transactions-table td {
+    padding: 12px;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 14px;
+}
+
+.ols-transactions-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.ols-amount {
+    font-weight: bold;
+    font-size: 15px;
+}
+
+.ols-amount.positive {
+    color: #28a745;
+}
+
+.ols-amount.negative {
+    color: #dc3545;
+}
+
+/* ========== Badge Styles ========== */
+.ols-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.ols-badge-success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.ols-badge-warning {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.ols-badge-danger {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+/* ========== Courses Grid ========== */
+.ols-courses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 30px;
+    margin: 30px 0;
+}
+
+.ols-course-card {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+}
+
+.ols-course-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+}
+
+.ols-course-thumbnail {
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+    background: #f0f0f0;
+}
+
+.ols-course-thumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.ols-course-card:hover .ols-course-thumbnail img {
+    transform: scale(1.1);
+}
+
+.ols-course-content {
+    padding: 20px;
+}
+
+.ols-course-title {
+    margin: 0 0 10px 0;
+    font-size: 20px;
+}
+
+.ols-course-title a {
+    color: #333;
+    text-decoration: none;
+}
+
+.ols-course-title a:hover {
+    color: #007bff;
+}
+
+.ols-course-excerpt {
+    color: #666;
+    margin: 10px 0 15px 0;
+    line-height: 1.6;
+}
+
+.ols-course-footer {
+    padding-top: 15px;
+    border-top: 1px solid #f0f0f0;
+}
+
+/* ========== Purchase Section ========== */
+.ols-purchase-section {
+    padding: 25px;
+    background: #f8f9fa;
+    border-top: 1px solid #e0e0e0;
+}
+
+.ols-user-balance {
+    margin-bottom: 20px;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ols-purchase-btn {
+    width: 100%;
+    justify-content: center;
+    font-size: 18px;
+    padding: 15px;
+}
+
+/* ========== Loading Spinner ========== */
+.ols-loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255,255,255,.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: ols-spin 1s ease-in-out infinite;
+}
+
+@keyframes ols-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ========== Responsive Design ========== */
+@media (max-width: 768px) {
+    .ols-courses-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .ols-wallet-header {
+        padding: 20px;
+    }
+    
+    .ols-balance-amount {
+        font-size: 28px;
+    }
+    
+    .ols-transactions-table {
+        font-size: 12px;
+    }
+    
+    .ols-transactions-table th,
+    .ols-transactions-table td {
+        padding: 8px;
+    }
+    
+    .ols-btn {
+        padding: 10px 16px;
+        font-size: 14px;
+    }
+}
+
+/* ========== Print Styles ========== */
+@media print {
+    .ols-purchase-section,
+    .ols-btn,
+    .ols-preview-overlay {
+        display: none !important;
+    }
+}
