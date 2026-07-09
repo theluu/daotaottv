@@ -151,7 +151,7 @@ class Online_Learning_System {
             ),
             'public' => true,
             'has_archive' => true,
-            'supports' => array('title', 'editor', 'thumbnail'),
+            'supports' => array('title', 'editor', 'thumbnail', 'page-attributes'),
             'menu_icon' => 'dashicons-welcome-learn-more',
         ));
     }

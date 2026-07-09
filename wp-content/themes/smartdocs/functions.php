@@ -101,8 +101,26 @@ function smartdocs_enqueue_styles_and_scripts() {
             true
         );
     }
+
 }
 add_action( 'wp_enqueue_scripts', 'smartdocs_enqueue_styles_and_scripts' );
+
+add_action('wp_enqueue_scripts', function() {
+    if (is_page('lien-he')) {
+        $recaptcha_site_key = get_option('ols_recaptcha_site_key');
+
+        if (!empty($recaptcha_site_key)) {
+            wp_enqueue_script('google-recaptcha', 'https://www.google.com/recaptcha/api.js?render=' . $recaptcha_site_key, array(), null, true);
+        }
+
+        wp_enqueue_script('ols-contact-form', OLS_PLUGIN_URL . '/assets/js/contact-form.js', array('jquery'), OLS_VERSION, true);
+        wp_localize_script('ols-contact-form', 'olsContactAjax', array(
+            'ajaxurl'            => admin_url('admin-ajax.php'),
+            'nonce'              => wp_create_nonce('ols_contact_nonce'),
+            'recaptcha_site_key' => $recaptcha_site_key
+        ));
+    }
+});
 
 // Theme support
 function smartdocs_setup() {
@@ -362,19 +380,23 @@ function custom_ajax_login() {
         ]);
         
         $verify_body = json_decode(wp_remote_retrieve_body($verify));
-        if (!$verify_body->success || $verify_body->score < 0.5) {
-            wp_send_json_error('reCAPTCHA verification failed');
+        if (!$verify_body || empty($verify_body->success) || (isset($verify_body->score) && $verify_body->score < 0.3)) {
+            error_log('Login reCAPTCHA soft-failed; continuing login.');
         }
     }
     
     // Attempt login
     $creds = array(
-        'user_login'    => $_POST['log'],
-        'user_password' => $_POST['pwd'],
-        'remember'      => isset($_POST['rememberme'])
+        'user_login'    => isset($_POST['log']) ? sanitize_text_field(wp_unslash($_POST['log'])) : '',
+        'user_password' => isset($_POST['pwd']) ? (string) wp_unslash($_POST['pwd']) : '',
+        'remember'      => !empty($_POST['rememberme'])
     );
+
+    if (empty($creds['user_login']) || empty($creds['user_password'])) {
+        wp_send_json_error('Vui lòng nhập đầy đủ tên đăng nhập/email và mật khẩu.');
+    }
     
-    $user = wp_signon($creds, false);
+    $user = wp_signon($creds, is_ssl());
     
     if (is_wp_error($user)) {
         wp_send_json_error($user->get_error_message());
@@ -398,6 +420,146 @@ function custom_login_redirect($redirect_to, $request, $user) {
 add_filter('logout_redirect', 'custom_logout_redirect', 10, 3);
 function custom_logout_redirect($redirect_to, $requested_redirect_to, $user) {
     return home_url('/');
+}
+
+// 1. Tạo menu trong Admin
+add_action('admin_menu', 'smartdocs_html_settings_menu');
+function smartdocs_html_settings_menu() {
+    add_menu_page('HTML Custom Settings', 'HTML Settings', 'manage_options', 'html-settings', 'smartdocs_html_settings_page', 'dashicons-editor-code');
+}
+
+// 2. Giao diện trang nhập liệu
+function smartdocs_html_settings_page() {
+    if (isset($_POST['save_html'])) {
+        update_option('custom_header_html', stripslashes($_POST['custom_header_html']));
+        update_option('custom_footer_html', stripslashes($_POST['custom_footer_html']));
+        echo '<div class="updated"><p>Đã lưu thay đổi!</p></div>';
+    }
+
+    $header_val = get_option('custom_header_html', '');
+    $footer_val = get_option('custom_footer_html', '');
+    ?>
+    <div class="wrap">
+        <h1>Nhập HTML cho Header & Footer</h1>
+        <form method="post">
+            <h3>Header HTML</h3>
+            <textarea name="custom_header_html" rows="15" style="width:100%; font-family:monospace; background:#23282d; color:#fff; padding:15px;"><?php echo esc_textarea($header_val); ?></textarea>
+            
+            <h3>Footer HTML</h3>
+            <textarea name="custom_footer_html" rows="15" style="width:100%; font-family:monospace; background:#23282d; color:#fff; padding:15px;"><?php echo esc_textarea($footer_val); ?></textarea>
+            
+            <p><input type="submit" name="save_html" class="button button-primary" value="Lưu cấu hình"></p>
+        </form>
+    </div>
+    <?php
+}
+
+add_action('admin_menu', 'daotaottv_theme_settings_menu');
+function daotaottv_theme_settings_menu() {
+    add_menu_page(
+        'Daotaottv Settings',
+        'Daotaottv Settings',
+        'manage_options',
+        'daotaottv-settings',
+        'daotaottv_theme_settings_page',
+        'dashicons-admin-customizer',
+        62
+    );
+}
+
+add_action('admin_enqueue_scripts', 'daotaottv_theme_settings_assets');
+function daotaottv_theme_settings_assets($hook) {
+    if ($hook !== 'toplevel_page_daotaottv-settings') {
+        return;
+    }
+
+    wp_enqueue_media();
+}
+
+function daotaottv_theme_settings_page() {
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+
+    if (isset($_POST['daotaottv_save_settings'])) {
+        check_admin_referer('daotaottv_save_settings');
+
+        update_option('daotaottv_logo_text', sanitize_text_field(wp_unslash($_POST['daotaottv_logo_text'] ?? 'Daotaottv')));
+        update_option('daotaottv_logo_image', esc_url_raw(wp_unslash($_POST['daotaottv_logo_image'] ?? '')));
+        update_option('daotaottv_home_bg_1', esc_url_raw(wp_unslash($_POST['daotaottv_home_bg_1'] ?? '')));
+        update_option('daotaottv_home_bg_2', esc_url_raw(wp_unslash($_POST['daotaottv_home_bg_2'] ?? '')));
+
+        echo '<div class="updated"><p>Đã lưu cấu hình Daotaottv.</p></div>';
+    }
+
+    $logo_text = get_option('daotaottv_logo_text', 'Daotaottv');
+    $logo_image = get_option('daotaottv_logo_image', '');
+    $home_bg_1 = get_option('daotaottv_home_bg_1', '');
+    $home_bg_2 = get_option('daotaottv_home_bg_2', '');
+    ?>
+    <div class="wrap">
+        <h1>Daotaottv Settings</h1>
+        <form method="post">
+            <?php wp_nonce_field('daotaottv_save_settings'); ?>
+
+            <table class="form-table" role="presentation">
+                <tr>
+                    <th scope="row"><label for="daotaottv_logo_text">Logo text</label></th>
+                    <td>
+                        <input type="text" id="daotaottv_logo_text" name="daotaottv_logo_text" value="<?php echo esc_attr($logo_text); ?>" class="regular-text">
+                        <p class="description">Chữ thay cho logo Edulink nếu chưa upload logo ảnh.</p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="daotaottv_logo_image">Logo image</label></th>
+                    <td>
+                        <input type="url" id="daotaottv_logo_image" name="daotaottv_logo_image" value="<?php echo esc_url($logo_image); ?>" class="regular-text daotaottv-image-url">
+                        <button type="button" class="button daotaottv-select-image" data-target="daotaottv_logo_image">Chọn ảnh</button>
+                        <p class="description">Upload/chọn ảnh logo. Để trống sẽ dùng Logo text.</p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="daotaottv_home_bg_1">Ảnh nền home slide 1</label></th>
+                    <td>
+                        <input type="url" id="daotaottv_home_bg_1" name="daotaottv_home_bg_1" value="<?php echo esc_url($home_bg_1); ?>" class="regular-text daotaottv-image-url">
+                        <button type="button" class="button daotaottv-select-image" data-target="daotaottv_home_bg_1">Chọn ảnh</button>
+                        <p class="description">Để trống sẽ dùng Featured image của trang Home, nếu chưa có thì dùng ảnh mặc định theme.</p>
+                    </td>
+                </tr>
+                <tr>
+                    <th scope="row"><label for="daotaottv_home_bg_2">Ảnh nền home slide 2</label></th>
+                    <td>
+                        <input type="url" id="daotaottv_home_bg_2" name="daotaottv_home_bg_2" value="<?php echo esc_url($home_bg_2); ?>" class="regular-text daotaottv-image-url">
+                        <button type="button" class="button daotaottv-select-image" data-target="daotaottv_home_bg_2">Chọn ảnh</button>
+                        <p class="description">Để trống sẽ dùng ảnh mặc định theme.</p>
+                    </td>
+                </tr>
+            </table>
+
+            <p><input type="submit" name="daotaottv_save_settings" class="button button-primary" value="Lưu cấu hình"></p>
+        </form>
+    </div>
+
+    <script>
+    jQuery(function ($) {
+        $('.daotaottv-select-image').on('click', function () {
+            var target = $('#' + $(this).data('target'));
+            var frame = wp.media({
+                title: 'Chọn ảnh',
+                button: { text: 'Dùng ảnh này' },
+                multiple: false
+            });
+
+            frame.on('select', function () {
+                var attachment = frame.state().get('selection').first().toJSON();
+                target.val(attachment.url);
+            });
+
+            frame.open();
+        });
+    });
+    </script>
+    <?php
 }
 
 ?>

@@ -5,3 +5,16 @@
 .DS_Store
 .AppleDouble
 .LSOverride
+
+# WordPress media & generated content (not pushed to GitHub)
+wp-content/uploads/
+wp-content/cache/
+wp-content/upgrade/
+wp-content/litespeed/
+wp-content/ai1wm-backups/
+
+# Import material & database dumps (may contain sensitive data)
+code-live/
+*.sql
+*.sql.gz
+error_log

@@ -12,9 +12,21 @@ if (is_user_logged_in()) {
 get_header(); 
 ?>
 
+<!-- Start Popup Search Box -->
 <div id="popup_searchbox" class="popup_searchbox_wrapper">
-  <!-- Giữ nguyên phần popup của bạn -->
-</div>
+  <div class="searchbox_drawer position-relative">
+    <a href="#" class="popup_close"><i class="bx bx-x"></i></a>				
+    <div class="popup_searchform text-center">
+      <div class="col-lg-7 mx-auto">
+        <form action="<?php echo home_url('/danh-sach-khoa-hoc/'); ?>" class="position-relative" method="get">
+          <input name="ols_search" type="text" placeholder="Tìm khoá học" value="<?php echo isset($_GET['ols_search']) ? esc_attr($_GET['ols_search']) : ''; ?>">
+          <button type="submit"><i class="ph ph-magnifying-glass"></i> Tìm kiếm</button>
+        </form>
+      </div>									
+    </div>									
+  </div>
+</div>			
+<!-- End Popup Search Box -->
 
 <section class="main_banner" style="background-image: url(/wp-content/themes/smartdocs/assets/images/bg/banner-bg.jpg);">
   <div class="container">
@@ -32,7 +44,7 @@ get_header();
     <div class="row">
       <div class="col-xl-6 mx-auto wow fadeIn">
         <div class="login">
-          <h4 class="login_register_title">Already a Member? Sign In</h4>
+          <h4 class="login_register_title">Bạn đã là thành viên? Đăng nhập</h4>
 
           <!-- Khu vực thông báo lỗi/thành công -->
           <div id="login-message"></div>
@@ -43,7 +55,7 @@ get_header();
             <!-- Username/Email -->
             <div class="form-group mb-4">
               <label for="user_login">
-                <?php _e('Username or Email'); ?>
+                <?php _e('Tên người dùng hoặc Email'); ?>
                 <span class="text-danger">*</span>
               </label>
               <input 
@@ -53,7 +65,7 @@ get_header();
                 class="form-control" 
                 value="" 
                 required 
-                placeholder="Username or Email"
+                placeholder="Tên người dùng hoặc Email"
                 autocomplete="username"
               >
             </div>
@@ -75,20 +87,6 @@ get_header();
               >
             </div>
 
-            <!-- Remember Me -->
-            <div class="form-check mb-4">
-              <input 
-                name="rememberme" 
-                type="checkbox" 
-                id="rememberme" 
-                value="forever" 
-                class="form-check-input"
-              >
-              <label class="form-check-label" for="rememberme">
-                <?php _e('Remember Me'); ?>
-              </label>
-            </div>
-
             <!-- reCAPTCHA token (hidden) -->
             <input type="hidden" name="recaptcha_token" id="recaptcha_token" value="">
             
@@ -98,7 +96,7 @@ get_header();
             <!-- Submit button -->
             <div class="form-group">
               <button type="submit" id="login-submit" class="blue_btn round_btn w-100">
-                <?php _e('Sign In'); ?> <i class="ph ph-arrow-right"></i>
+                <?php _e('Đăng Nhập'); ?> <i class="ph ph-arrow-right"></i>
               </button>
             </div>
           </form>
@@ -106,11 +104,11 @@ get_header();
           <!-- Links phụ -->
           <div class="text-center mt-4">
             <p>
-              Don't have an account? 
-              <a href="<?php echo esc_url(home_url('/dang-ky')); ?>">Register Now</a>
+              Chưa có tài khoản?
+              <a href="<?php echo esc_url(home_url('/dang-ky')); ?>">Đăng ký ngay</a>
             </p>
             <p>
-              <a href="<?php echo wp_lostpassword_url(); ?>">Forgot Password?</a>
+              <a href="<?php echo wp_lostpassword_url(); ?>">Quên mật khẩu?</a>
             </p>
           </div>
         </div>

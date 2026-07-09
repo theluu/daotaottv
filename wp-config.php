@@ -7,10 +7,6 @@
  * @package ddevapp
  */
 
-@ini_set('upload_max_size', '100M');
-@ini_set('post_max_size', '100M');
-@ini_set('max_execution_time', '300');
-
 /** Database charset to use in creating database tables. */
 define( 'DB_CHARSET', 'utf8' );
 
@@ -18,14 +14,14 @@ define( 'DB_CHARSET', 'utf8' );
 define( 'DB_COLLATE', '' );
 
 /** Authentication Unique Keys and Salts. */
-define( 'AUTH_KEY', 'RxgjEtTdiqLmnRhvCriYkzMbDkjOyxetqAViOSxsJwvHukNbTVBWkhOpSnNHioOI' );
-define( 'SECURE_AUTH_KEY', 'lROdkSQbNwNVSxgOWEpTkhfcaGQHHZdNTscLldkHkMuMhWpMVrSzznOlextXYtat' );
-define( 'LOGGED_IN_KEY', 'GgXVTvOxUioRYEPOMDzAXSLBoVCIEehRJBsAvbJklBivsdgzMHdTyyxLIRmIPhCI' );
-define( 'NONCE_KEY', 'bKlkRGsfmYpRYHCBEWmSeNgNWHGOCGjXQBNtaFzShGhZTxuNjeYGnVOOgamjxXMC' );
-define( 'AUTH_SALT', 'qpNGQnvinZGZNuMaHWyKGaswFWHglVUMIQPYgJiyfjebtbkHYUzQqsSEtXyhtqwD' );
-define( 'SECURE_AUTH_SALT', 'iQSehNXSeBPIRkziEqrclfTfCyRPOalwIJndNsncthTQfbsLoqxsZwBEQSOdQqPG' );
-define( 'LOGGED_IN_SALT', 'AdnhasajOxyAVPuTuARYFReZjxZrIxOhRyFbviIbiOXDTzHPstyAeIQGonVAGMxQ' );
-define( 'NONCE_SALT', 'UhqBHYNVxsjdVmZeZKmywmFkhuwUwAdOpaplTyUGlzwXtfCJEvbCFawYaebhopId' );
+define( 'AUTH_KEY', 'umKZcoqvkYvondVAQYSmKjMcofoybuNMfmNSDPaGYdGFZeLOwMIsZNrkfXMXSfsn' );
+define( 'SECURE_AUTH_KEY', 'MaiAZcqoAJEwsqoDMzhKqjzJaDTHorskNcrPthFbnsqrHrckBdAnNgpAUoXrydMD' );
+define( 'LOGGED_IN_KEY', 'lXooeVgRZGfktgIIErhNoZRcqPaxgRXpryHonQIZnjxLFPbcsWtTdJtiULCLmRdr' );
+define( 'NONCE_KEY', 'JLbJYAusbjUmgVUcVlhGwVBXFMoLFWZBHwlmZMifSYQJgPBLwgmLkCdMChipcZzZ' );
+define( 'AUTH_SALT', 'oASaGXEUzbcrIyoLcQDakWtkdCdRxPofklfwnVpjFGldkvqDOwJhVVvnhlvdglnf' );
+define( 'SECURE_AUTH_SALT', 'OvFrwAvRdZgvhzqhVZjzYhafoiucJVnPIYdyJOMoPfJIOOyKcKQZDFpVXRniIRJH' );
+define( 'LOGGED_IN_SALT', 'jYMBgUFLztdrnCPjftSOuckqhlKyrQbUBDhPdKFawMRsjBTRQtgCrNLYrXeqUFlS' );
+define( 'NONCE_SALT', 'GVhQMcRhlrlkbqUYQjUiSaBigZoQxqalFyVupntbDMpGPERRUpNMpDZoAxXWZFoB' );
 
 /* Add any custom values between this line and the "stop editing" line. */
 

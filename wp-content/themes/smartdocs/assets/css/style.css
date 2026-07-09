@@ -3545,3 +3545,321 @@ textarea.form-control{
 .pdf-preview-overlay {
     pointer-events: all; /* Chỉ cho phép tương tác với nút mua */
 }
+/* Container tổng */
+.group-btns-fixed {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    width: 60px;
+}
+
+/* --- ICON ZALO --- */
+.btn-zalo-fixed {
+    width: 48px;
+    height: 48px;
+    background-color: #0068FF;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    transition: transform 0.3s;
+}
+.btn-zalo-fixed:hover {
+    transform: scale(1.1);
+    background-color: #FF5101;
+}
+.ico-zalo {
+    /* Sử dụng Mask để đổi màu icon hoặc Background nếu là ảnh màu */
+    background: url('../images/icons/ico-zalo.svg') no-repeat center center;
+    background-size: contain;
+    width: 39px;
+    height: 39px;
+    display: block;
+}
+
+/* --- HIỆU ỨNG PHONE --- */
+.coccoc-alo-phone {
+    width: 60px;
+    height: 60px;
+    position: relative;
+    display: block;
+}
+
+/* Vòng tròn lan tỏa ngoài cùng */
+.coccoc-alo-ph-circle {
+    width: 60px;
+    height: 60px;
+    top: 0;
+    left: 0;
+    position: absolute;
+    background-color: transparent;
+    border-radius: 100%;
+    border: 2px solid #FF5101;
+    opacity: .5;
+    animation: coccoc-alo-circle-anim 1.2s infinite ease-in-out;
+}
+
+/* Vòng tròn đổ màu mờ bên trong */
+.coccoc-alo-ph-circle-fill {
+    width: 40px;
+    height: 40px;
+    top: 10px;
+    left: 10px;
+    position: absolute;
+    background-color: rgba(255, 81, 1, 0.5);
+    border-radius: 100%;
+    animation: coccoc-alo-circle-fill-anim 2.3s infinite ease-in-out;
+}
+
+/* Hình tròn chứa icon chính */
+.coccoc-alo-ph-img-circle {
+    width: 36px;
+    height: 36px;
+    top: 12px;
+    left: 12px;
+    position: absolute;
+    background-color: #FF5101;
+    border-radius: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 18px;
+    animation: coccoc-alo-circle-img-anim 1s infinite ease-in-out;
+}
+
+/* --- KEYFRAMES ANIMATIONS --- */
+
+/* Vòng lan tỏa */
+@keyframes coccoc-alo-circle-anim {
+    0% { transform: rotate(0) scale(0.5); opacity: 0.1; }
+    30% { transform: rotate(0) scale(0.7); opacity: 0.5; }
+    100% { transform: rotate(0) scale(1); opacity: 0.1; }
+}
+
+/* Vòng đổ màu */
+@keyframes coccoc-alo-circle-fill-anim {
+    0% { transform: rotate(0) scale(0.7); opacity: 0.2; }
+    50% { transform: rotate(0) scale(1); opacity: 0.2; }
+    100% { transform: rotate(0) scale(0.7); opacity: 0.2; }
+}
+
+/* Rung icon */
+@keyframes coccoc-alo-circle-img-anim {
+    0% { transform: rotate(0) scale(1); }
+    10% { transform: rotate(-25deg) scale(1); }
+    20% { transform: rotate(25deg) scale(1); }
+    30% { transform: rotate(-25deg) scale(1); }
+    40% { transform: rotate(25deg) scale(1); }
+    50% { transform: rotate(0) scale(1); }
+    100% { transform: rotate(0) scale(1); }
+}
+.course_sidebar {
+    background: #fff;
+    padding: 25px;
+    border-radius: 10px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.05);
+}
+
+.sidebar_title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f1f1f1;
+    color: #333;
+}
+
+.ols_cat_list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.ols_cat_list li {
+    margin-bottom: 12px;
+}
+
+.ols_cat_list li a {
+    display: flex;
+    align-items: center;
+    color: #666;
+    text-decoration: none;
+    transition: 0.3s;
+    font-size: 16px;
+    padding: 8px 12px;
+    border-radius: 5px;
+}
+
+.ols_cat_list li a i {
+    margin-right: 10px;
+    font-size: 18px;
+    color: #2b4eff; /* Màu chủ đạo của bạn */
+}
+
+.ols_cat_list li a .count {
+    margin-left: auto;
+    font-size: 13px;
+    background: #f1f1f1;
+    padding: 2px 8px;
+    border-radius: 10px;
+}
+
+.ols_cat_list li.active a,
+.ols_cat_list li a:hover {
+    background: #2b4eff;
+    color: #fff !important;
+}
+
+.ols_cat_list li.active a i,
+.ols_cat_list li.active a .count {
+    color: #fff;
+    background: transparent;
+}
+
+.ols-course-search-form {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	justify-content: flex-end;
+}
+
+.ols-course-search-form .csearch_input {
+	min-width: 0;
+}
+
+.ols-course-search-button {
+	border: 0;
+	border-radius: 6px;
+	background: var(--blue);
+	color: #fff;
+	font-weight: 700;
+	height: 44px;
+	padding: 0 16px;
+	white-space: nowrap;
+}
+
+@media (max-width: 767px) {
+	.ols-course-search-form {
+		justify-content: stretch;
+	}
+
+	.ols-course-search-button {
+		padding: 0 12px;
+	}
+}
+
+/* Client fixes 2026-07-02 */
+.daotaottv-text-logo {
+	display: inline-block;
+	color: var(--title);
+	font-size: 30px;
+	font-weight: 800;
+	line-height: 1;
+	text-decoration: none;
+}
+
+.offcanvas__logo .daotaottv-text-logo,
+.footer-logo .daotaottv-text-logo {
+	color: var(--white);
+}
+
+.daotaottv-logo-image {
+	display: block !important;
+	width: auto;
+	max-width: 190px;
+	max-height: 58px;
+	object-fit: contain;
+}
+
+.offcanvas__logo .daotaottv-logo-image,
+.footer-logo .daotaottv-logo-image {
+	max-width: 180px;
+	max-height: 64px;
+}
+
+.site-logo img,
+.offcanvas__logo img,
+.footer-logo img {
+	display: none !important;
+}
+
+.category_item h3 {
+	font-size: 24px;
+	font-weight: 800;
+}
+
+.course_content h2 {
+	min-height: 56px;
+}
+
+.course_content h2 a {
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+	overflow: hidden;
+}
+
+.course_sidebar .sidebar_title,
+.sidebar_title {
+	font-size: 24px;
+	font-weight: 800 !important;
+	color: var(--title);
+}
+
+.ols_cat_list a {
+	font-size: 17px;
+	font-weight: 700;
+}
+
+.ols_cat_list .badge,
+.ols_cat_list li a .count {
+	font-size: 13px;
+	font-weight: 800;
+}
+
+.group-btns-fixed {
+	left: 18px;
+	right: auto;
+	z-index: 9999;
+}
+
+.btn-zalo,
+.btn-zalo-fixed {
+	width: 48px;
+	height: 48px;
+	background-color: #0068FF;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+@media (max-width: 767px) {
+	.daotaottv-text-logo {
+		font-size: 24px;
+	}
+
+	.course_content h2 {
+		font-size: 20px;
+		line-height: 1.35;
+		min-height: 54px;
+	}
+
+	.category_item h3,
+	.course_sidebar .sidebar_title,
+	.sidebar_title {
+		font-size: 22px;
+	}
+
+	.ols_cat_list a {
+		font-size: 16px;
+	}
+}

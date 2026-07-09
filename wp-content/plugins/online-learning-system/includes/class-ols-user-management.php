@@ -195,10 +195,12 @@ class OLS_User_Management {
                     </div>
                     
                     <div class="ols-form-group">
-                        <label for="reg_phone">Số điện thoại</label>
+                        <label for="reg_phone">Số điện thoại *</label>
                         <input type="tel" 
                                id="reg_phone" 
                                name="phone" 
+                               required
+                               inputmode="numeric"
                                pattern="[0-9]{10,11}">
                         <small>10-11 chữ số</small>
                     </div>
@@ -416,33 +418,36 @@ class OLS_User_Management {
             ));
             
             if (is_wp_error($response)) {
-                wp_send_json_error(array('message' => 'Lỗi kết nối reCAPTCHA. Vui lòng thử lại sau.'));
+                error_log('Register reCAPTCHA request failed; continuing registration.');
+                $response = null;
             }
             
-            $body   = wp_remote_retrieve_body($response);
-            $result = json_decode($body, true);
-            
-            if (empty($result['success']) || $result['score'] < 0.5) { // Threshold 0.5 – có thể điều chỉnh
-                wp_send_json_error(array('message' => 'Xác thực thất bại. Vui lòng thử lại.'));
-            }
-            
-            if ($result['action'] !== 'register') {
-                wp_send_json_error(array('message' => 'Hành động không hợp lệ.'));
+            if ($response) {
+                $body   = wp_remote_retrieve_body($response);
+                $result = json_decode($body, true);
+                
+                if (empty($result['success']) || (isset($result['score']) && $result['score'] < 0.3) || (!empty($result['action']) && $result['action'] !== 'register')) {
+                    error_log('Register reCAPTCHA soft-failed; continuing registration.');
+                }
             }
         } elseif (!empty($site_key) && empty($_POST['recaptcha_token'])) {
-            wp_send_json_error(array('message' => 'Thiếu dữ liệu xác thực reCAPTCHA.'));
+            error_log('Register reCAPTCHA token missing; continuing registration.');
         }
         
         // Normal registration process
-        $username = sanitize_user($_POST['username']);
-        $email    = sanitize_email($_POST['email']);
-        $password = $_POST['password'];
-        $fullname = sanitize_text_field($_POST['fullname']);
-        $phone    = sanitize_text_field($_POST['phone']);
+        $username = isset($_POST['username']) ? sanitize_user(wp_unslash($_POST['username'])) : '';
+        $email    = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+        $password = isset($_POST['password']) ? (string) wp_unslash($_POST['password']) : '';
+        $fullname = isset($_POST['fullname']) ? sanitize_text_field(wp_unslash($_POST['fullname'])) : '';
+        $phone    = isset($_POST['phone']) ? preg_replace('/\D+/', '', wp_unslash($_POST['phone'])) : '';
         
         // Validate
-        if (empty($username) || empty($email) || empty($password)) {
+        if (empty($username) || empty($email) || empty($password) || empty($fullname) || empty($phone)) {
             wp_send_json_error(array('message' => 'Vui lòng điền đầy đủ thông tin!'));
+        }
+        
+        if (!preg_match('/^[0-9]{10,11}$/', $phone)) {
+            wp_send_json_error(array('message' => 'Số điện thoại phải gồm 10-11 chữ số!'));
         }
         
         if (username_exists($username)) {
@@ -471,9 +476,8 @@ class OLS_User_Management {
             'first_name'   => $fullname
         ));
         
-        if (!empty($phone)) {
-            update_user_meta($user_id, 'billing_phone', $phone);
-        }
+        update_user_meta($user_id, 'billing_phone', $phone);
+        update_user_meta($user_id, 'phone', $phone);
         
         // Auto login
         wp_set_current_user($user_id);

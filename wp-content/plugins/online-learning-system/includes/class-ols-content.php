@@ -5,6 +5,7 @@
  * ✅ Bỏ preview theo giây cho video
  * ✅ 2 video đầu xem full miễn phí
  * ✅ Tài liệu vẫn preview trang 1
+ * ✅ Hỗ trợ video từ Google Drive
  */
 
 class OLS_Content {
@@ -360,7 +361,7 @@ class OLS_Content {
     }
 
     /**
-     * ✅ Render video - Hỗ trợ cả YouTube và video upload
+     * ✅ Render video - Hỗ trợ YouTube, Google Drive và video upload
      */
     private function render_inline_video($content, $has_access, $user_id, $is_free_video = false) {
         if (empty($content->video_url)) {
@@ -398,11 +399,21 @@ class OLS_Content {
                 <?php
                 $video_url = $content->video_url;
                 $youtube_id = $this->extract_youtube_id($video_url);
+                $gdrive_id = $this->extract_google_drive_file_id($video_url);
                 
                 if ($youtube_id):
                     // YouTube video
                     ?>
                     <iframe src="https://www.youtube.com/embed/<?php echo esc_attr($youtube_id); ?>?rel=0&modestbranding=1"
+                            style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"
+                            frameborder="0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowfullscreen>
+                    </iframe>
+                <?php elseif ($gdrive_id): 
+                    // Google Drive video
+                    ?>
+                    <iframe src="https://drive.google.com/file/d/<?php echo esc_attr($gdrive_id); ?>/preview"
                             style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"
                             frameborder="0"
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
@@ -446,7 +457,27 @@ class OLS_Content {
     }
 
     /**
-     * Render document - Vẫn giữ preview trang 1
+     * ✅ Extract Google Drive file ID from URL
+     * Hỗ trợ các định dạng:
+     * - https://drive.google.com/file/d/FILE_ID/view
+     * - https://drive.google.com/open?id=FILE_ID
+     */
+    private function extract_google_drive_file_id($url) {
+        // Pattern cho /file/d/FILE_ID/
+        if (preg_match('/\/file\/d\/([a-zA-Z0-9_-]+)/', $url, $matches)) {
+            return $matches[1];
+        }
+        
+        // Pattern cho ?id=FILE_ID hoặc &id=FILE_ID
+        if (preg_match('/[?&]id=([a-zA-Z0-9_-]+)/', $url, $matches)) {
+            return $matches[1];
+        }
+        
+        return false;
+    }
+
+    /**
+     * Render document - Preview giới hạn trang nhưng khung nhìn gọn gàng
      */
     private function render_inline_document($content, $has_access, $user_id) {
         $pdf_source = $content->pdf_source ?? 'upload';
@@ -457,11 +488,11 @@ class OLS_Content {
             $file_id = $this->extract_google_drive_file_id($content->gdrive_url);
             if ($file_id) {
                 $pdf_url = 'https://drive.google.com/file/d/' . $file_id . '/preview';
-                $download_url = 'https://drive.google.com/uc?export=download&id=' . $file_id;
+                //$download_url = 'https://drive.google.com/uc?export=download&id=' . $file_id;
             }
         } elseif (!empty($content->file_url)) {
             $pdf_url = $content->file_url;
-            $download_url = $content->file_url;
+            //$download_url = $content->file_url;
         }
 
         if (empty($pdf_url)) {
@@ -470,85 +501,82 @@ class OLS_Content {
         }
 
         if (!$has_access) {
+            // --- CHẾ ĐỘ PREVIEW ---
+            // Chiều cao khung nhìn cố định (ví dụ 800px) để không làm hỏng layout trang web
+            // Nhưng nội dung bên trong (iframe) sẽ cực dài để hiển thị được nhiều trang
+            $viewer_height = '800px'; 
+            $content_real_height = '11500px'; // Ước tính cho 10 trang
             ?>
             <div class="ols-content-preview">
                 <div class="alert alert-warning mb-3">
-                    <strong>Preview Mode:</strong> Chỉ hiển thị trang đầu tiên.
+                    <i class="ph ph-eye"></i> 
+                    <strong>Xem thử miễn phí:</strong> Bạn có thể cuộn để xem 10 trang đầu.
                 </div>
                 
-                <div class="pdf-preview-container position-relative">
-                    <?php if ($pdf_source === 'gdrive'): ?>
-                        <iframe src="<?php echo esc_url($pdf_url . '?embedded=true#page=1'); ?>"
-                                class="w-100 border-0 rounded"
-                                style="height: 600px;"
-                                frameborder="0"
-                                allowfullscreen>
-                        </iframe>
-                    <?php else: ?>
-                        <iframe src="<?php echo esc_url($pdf_url); ?>#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH"
-                                class="w-100 border-0 rounded"
-                                style="height: 600px;"
-                                frameborder="0">
-                        </iframe>
-                    <?php endif; ?>
+                <div class="pdf-preview-viewport" style="position: relative; height: <?php echo $viewer_height; ?>; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; background: #525659;">
                     
-                    <div class="pdf-preview-overlay">
-                        <div class="overlay-message">
-                            <i class="ph ph-lock" style="font-size: 48px;"></i>
-                            <h4>Preview Giới hạn</h4>
-                            <p>Chỉ hiển thị trang đầu tiên</p>
+                    <div class="pdf-preview-content" style="height: <?php echo $content_real_height; ?>; position: relative;">
+                        
+                        <?php if ($pdf_source === 'gdrive'): ?>
+                            <iframe src="<?php echo esc_url($pdf_url . '?embedded=true'); ?>"
+                                    class="w-100 border-0"
+                                    style="height: 100%; pointer-events: auto;" 
+                                    frameborder="0">
+                            </iframe>
+                        <?php else: ?>
+                            <iframe src="<?php echo esc_url($pdf_url); ?>#toolbar=0&navpanes=0&scrollbar=0&view=FitH"
+                                    class="w-100 border-0"
+                                    style="height: 100%;"
+                                    frameborder="0">
+                            </iframe>
+                        <?php endif; ?>
+
+                        <div class="pdf-preview-lock-overlay" 
+                             style="position: absolute; bottom: 0; left: 0; right: 0; height: 1200px; background: linear-gradient(to bottom, transparent, #fff 40%, #fff 100%); display: flex; align-items: center; justify-content: center; z-index: 10;">
+                            <div class="text-center p-4" style="background: white; border-radius: 12px; box-shadow: 0 -5px 20px rgba(0,0,0,0.1); width: 80%; max-width: 400px;">
+                                <i class="ph ph-lock-key" style="font-size: 48px; color: #dc3545;"></i>
+                                <h4 class="mt-3">Nội dung đã bị khóa</h4>
+                                <p class="text-muted">Vui lòng mua khóa học để xem tiếp trang 11 và tải file.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
             <?php
         } else {
+            // --- CHẾ ĐỘ FULL ACCESS ---
             ?>
             <div class="ols-content-full">
                 <div class="alert alert-success mb-3">
-                    <strong>Full Access:</strong> Bạn có quyền xem và tải xuống tài liệu này
+                    <i class="ph ph-check-circle"></i> <strong>Full Access:</strong> Bạn có quyền xem toàn bộ tài liệu.
                 </div>
                 
-                <div class="pdf-full-container">
+                <div class="pdf-full-container" style="height: 800px; border: 1px solid #ddd; border-radius: 8px;">
                     <?php if ($pdf_source === 'gdrive'): ?>
                         <iframe src="<?php echo esc_url($pdf_url . '?embedded=true'); ?>"
-                                class="w-100 border-0 rounded"
-                                style="height: 800px;"
+                                class="w-100 h-100 border-0"
                                 frameborder="0"
                                 allowfullscreen>
                         </iframe>
                     <?php else: ?>
                         <iframe src="<?php echo esc_url($pdf_url); ?>"
-                                class="w-100 border-0 rounded"
-                                style="height: 800px;"
+                                class="w-100 h-100 border-0"
                                 frameborder="0">
                         </iframe>
                     <?php endif; ?>
                 </div>
                 
+                <?php if ($download_url): ?>
                 <div class="mt-3 text-center">
-                    <a href="<?php echo esc_url($download_url); ?>" 
-                       class="blue_btn me-2"
-                       download
-                       target="_blank">
-                        Tải xuống PDF
+                    <a href="<?php echo esc_url($download_url); ?>" class="blue_btn" download target="_blank">
+                        <i class="ph ph-download"></i> Tải xuống PDF Full
                     </a>
                 </div>
+                <?php endif; ?>
             </div>
             <?php
         }
     }
-
-    private function extract_google_drive_file_id($url) {
-        if (preg_match('/\/file\/d\/([a-zA-Z0-9_-]+)/', $url, $matches)) {
-            return $matches[1];
-        }
-        if (preg_match('/id=([a-zA-Z0-9_-]+)/', $url, $matches)) {
-            return $matches[1];
-        }
-        return false;
-    }
-
     public function ajax_get_content() {
         check_ajax_referer('wp_ajax');
         

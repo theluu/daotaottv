@@ -1,9 +1,9 @@
 <?php
 /**
  * Single Template: Chi tiết khóa học (ols_course)
- * ✅ Chỉ cho xem 2 video đầu tiên miễn phí
- * ✅ Bỏ preview theo giây
- * ✅ Video từ thứ 3 trở đi phải mua khóa học
+ * ✅ Video/tài liệu hiển thị NGAY SAU title tương ứng
+ * ✅ 2 video đầu xem full miễn phí
+ * ✅ Hỗ trợ Google Drive video
  */
 get_header();
 
@@ -132,16 +132,16 @@ while (have_posts()) : the_post();
                 <!-- Tabs -->
                 <nav class="cd_tab mb-4">
                     <div class="nav nav-tabs" id="nav-tab" role="tablist">
-                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#nav-overview">Overview</button>
-                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#nav-curriculum">Curriculum</button>
-                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#nav-review">Review</button>
-                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#nav-instructor">Instructor</button>
+                        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#nav-curriculum">Chi tiết khóa học</button>
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#nav-overview">Tổng quan</button>
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#nav-review">Nhận xét</button>
+                        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#nav-instructor">Tác giả</button>
                     </div>
                 </nav>
 
                 <div class="tab-content">
                     <!-- Overview -->
-                    <div class="tab-pane fade show active" id="nav-overview">
+                    <div class="tab-pane fade" id="nav-overview">
                         <h3 class="cdtitle">Mô tả khóa học</h3>
                         <?php the_content(); ?>
 
@@ -158,8 +158,8 @@ while (have_posts()) : the_post();
                     </div>
 
                     <!-- Curriculum -->
-                    <div class="tab-pane fade" id="nav-curriculum">
-                        <div class="cd_curriculum ols-auto-load-first">
+                    <div class="tab-pane fade show active" id="nav-curriculum">
+                        <div class="ols-curriculum-inline">
                             <h3>Nội dung khóa học</h3>
                             
                             <?php if (!$user_id): ?>
@@ -177,41 +177,31 @@ while (have_posts()) : the_post();
                             <?php endif; ?>
                             
                             <?php if ($contents): 
-                                $current_video_index = 0; // Đếm video
+                                $current_video_index = 0;
                             ?>
-                                <ul>
-                                    <?php foreach ($contents as $item): 
+                                <ul class="ols-content-list">
+                                    <?php foreach ($contents as $index => $item): 
                                         $is_video = ($item->content_type === 'video');
                                         
-                                        // ✅ Tăng index cho video
                                         if ($is_video) {
                                             $current_video_index++;
                                         }
                                         
                                         $icon = $is_video ? 'bx bx-play-circle' : 'bx bx-file';
                                         
-                                        // ✅ Logic mới: 2 video đầu free, video từ 3 trở đi phải mua khóa học
                                         $has_access = false;
-                                        $access_reason = '';
                                         
                                         if ($user_id && $has_purchased_course) {
-                                            // Đã mua khóa học = xem tất cả
                                             $has_access = true;
-                                            $access_reason = 'purchased_course';
                                         } elseif ($is_video && $current_video_index <= 2) {
-                                            // 2 video đầu free cho tất cả
                                             $has_access = true;
-                                            $access_reason = 'free_preview';
                                         } elseif (!$is_video) {
-                                            // Tài liệu: cho xem preview (trang 1)
                                             $has_access = true;
-                                            $access_reason = 'document_preview';
                                         }
                                         
                                         $btn_text = $has_access ? 'Xem' : '<i class="ph ph-lock"></i> Khóa';
                                         $btn_class = $has_access ? 'cbtn-view' : 'cbtn-locked';
                                         
-                                        // Badge text
                                         $badge_html = '';
                                         if ($user_id && $has_purchased_course) {
                                             $badge_html = '<span class="badge bg-success ms-2">Đã mở khóa</span>';
@@ -220,29 +210,35 @@ while (have_posts()) : the_post();
                                         } elseif ($is_video) {
                                             $badge_html = '<span class="badge bg-secondary ms-2">Cần mua khóa học</span>';
                                         }
+                                        
+                                        $is_first = ($index === 0);
                                     ?>
                                         <li data-content-id="<?php echo $item->id; ?>" 
                                             data-has-access="<?php echo $has_access ? '1' : '0'; ?>"
                                             data-is-video="<?php echo $is_video ? '1' : '0'; ?>"
-                                            data-video-index="<?php echo $is_video ? $current_video_index : '0'; ?>"
-                                            class="<?php echo ($user_id && $has_purchased_course) ? 'purchased' : ''; ?>">
-                                            <span>
-                                                <a href="#" class="ols-load-content-link">
-                                                    <i class="<?php echo $icon; ?>"></i> 
-                                                    <?php echo esc_html($item->title); ?>
-                                                    <?php echo $badge_html; ?>
-                                                </a>
-                                            </span>
-                                            <span class="cd_cur_right">
-                                                <a href="#" class="cbtn <?php echo $btn_class; ?>"><?php echo $btn_text; ?></a>
-                                            </span>
+                                            data-is-first="<?php echo $is_first ? '1' : '0'; ?>"
+                                            class="ols-content-item <?php echo ($user_id && $has_purchased_course) ? 'purchased' : ''; ?>">
+                                            
+                                            <div class="ols-item-header">
+                                                <span>
+                                                    <a href="#" class="ols-toggle-content">
+                                                        <i class="<?php echo $icon; ?>"></i> 
+                                                        <?php echo esc_html($item->title); ?>
+                                                        <?php echo $badge_html; ?>
+                                                    </a>
+                                                </span>
+                                                <span class="cd_cur_right">
+                                                    <a href="#" class="cbtn <?php echo $btn_class; ?> ols-toggle-content"><?php echo $btn_text; ?></a>
+                                                </span>
+                                            </div>
+                                            
+                                            <!-- ✅ Viewer INLINE ngay sau title -->
+                                            <div class="ols-inline-viewer" style="display: none; margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                                                <!-- Content loads here -->
+                                            </div>
                                         </li>
                                     <?php endforeach; ?>
                                 </ul>
-                                
-                                <div class="ols-curriculum-content-viewer mt-4" style="display: none;">
-                                    <!-- Nội dung sẽ được load vào đây qua AJAX -->
-                                </div>
                                 
                             <?php else: ?>
                                 <p>Chưa có nội dung chi tiết cho khóa học này.</p>
@@ -324,7 +320,7 @@ while (have_posts()) : the_post();
                         <?php endif; ?>
                     <?php elseif (!$user_id && $price > 0): ?>
                         <div class="text-center mb-4">
-                            <a href="<?php echo wp_login_url(get_permalink()); ?>" class="blue_btn py40 w-100 text-center d-block">
+                            <a href="/dang-nhap" class="blue_btn py40 w-100 text-center d-block">
                                 <i class="ph ph-sign-in"></i> Đăng nhập để mua khóa học
                             </a>
                         </div>
@@ -353,89 +349,219 @@ while (have_posts()) : the_post();
         </div>
     </div>
 </section>
+<div class="container pb-5">
+    <?php echo do_shortcode('[ols_related_courses limit="3" title="Các khóa học tương tự"]'); ?>
+</div>
+<style>
+/* ✅ Inline mode styles */
+.ols-curriculum-inline .ols-content-item {
+    margin-bottom: 10px;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.2s ease;
+}
+
+.ols-curriculum-inline .ols-content-item:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.ols-curriculum-inline .ols-item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    background: white;
+}
+
+.ols-curriculum-inline .ols-content-item.active .ols-item-header {
+    background: #f0f4ff;
+    border-bottom: 2px solid #667eea;
+}
+
+.ols-curriculum-inline .ols-inline-viewer {
+    border-top: 1px solid #e9ecef;
+}
+
+/* Tìm đoạn CSS cũ này và thay thế/sửa đổi */
+.pdf-preview-container {
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    /* Thêm background để khi che đi nhìn mượt hơn */
+    background: #525659; 
+}
+
+.pdf-preview-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    /* SỬA: Thay vì height 60%, ta để cố định khoảng 1000px cuối cùng để che trang thứ 11 trở đi */
+    height: 1200px; 
+    /* SỬA: Gradient gắt hơn ở phần cuối */
+    background: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.4) 30%, rgba(0, 0, 0, 0.95) 80%);
+    display: flex;
+    align-items: flex-end; /* Đẩy nội dung thông báo xuống dưới */
+    justify-content: center;
+    pointer-events: none; /* Cho phép cuộn chuột ở phần trên */
+    padding-bottom: 300px; /* Căn chỉnh text thông báo */
+    z-index: 10;
+}
+
+</style>
 
 <script>
-    // Biến AJAX
-    var olsAjax = {
-        ajaxurl: '<?php echo admin_url('admin-ajax.php'); ?>',
-        nonce: '<?php echo wp_create_nonce('ols_nonce'); ?>'
-    };
+// Biến AJAX
+var olsAjax = {
+    ajaxurl: '<?php echo admin_url('admin-ajax.php'); ?>',
+    nonce: '<?php echo wp_create_nonce('ols_nonce'); ?>'
+};
 
-    // ✅ MUA KHÓA HỌC - Optimized
-    jQuery(function($) {
-        // Format currency
-        function formatCurrency(amount) {
-            return new Intl.NumberFormat('vi-VN', {
-                style: 'currency',
-                currency: 'VND',
-                minimumFractionDigits: 0
-            }).format(amount);
+jQuery(function($) {
+    // Format currency
+    function formatCurrency(amount) {
+        return new Intl.NumberFormat('vi-VN', {
+            style: 'currency',
+            currency: 'VND',
+            minimumFractionDigits: 0
+        }).format(amount);
+    }
+    
+    // ✅ LOAD INLINE CONTENT
+    $(document).on('click', '.ols-toggle-content', function(e) {
+        e.preventDefault();
+        e.stopPropagation(); // Ngăn bubble
+        
+        const $li = $(this).closest('.ols-content-item');
+        const $viewer = $li.find('.ols-inline-viewer');
+        const contentId = $li.data('content-id');
+        const hasAccess = $li.data('has-access') === 1;
+        
+        if (!hasAccess) {
+            alert('⚠️ Bạn không có quyền xem nội dung này. Vui lòng mua khóa học.');
+            return false;
         }
         
-        $(document).on('click', '#ols-purchase-course-btn', function(e) {
-            e.preventDefault();
-            const $btn = $(this);
-            const courseId = $btn.data('course-id');
-            const price = $btn.data('price');
+        // Toggle: nếu đang mở thì đóng
+        if ($viewer.is(':visible')) {
+            $viewer.slideUp(300);
+            $li.removeClass('active');
+            return false;
+        }
+        
+        // Đóng tất cả viewer khác
+        $('.ols-inline-viewer').slideUp(300);
+        $('.ols-content-item').removeClass('active');
+        
+        // Mở viewer này
+        $li.addClass('active');
+        $viewer.html('<div class="text-center py-4"><div class="ols-loading-spinner"></div><p class="mt-2 mb-0">Đang tải...</p></div>').slideDown(300);
+        
+        // AJAX load
+        $.post(olsAjax.ajaxurl, {
+            action: 'ols_render_inline_content',
+            content_id: contentId,
+            nonce: olsAjax.nonce
+        })
+        .done(function(response) {
+            if (response.success && response.data.html) {
+                $viewer.html(response.data.html);
+            } else {
+                $viewer.html('<div class="alert alert-danger m-3">Không thể tải nội dung</div>');
+            }
+        })
+        .fail(function() {
+            $viewer.html('<div class="alert alert-danger m-3">Lỗi kết nối</div>');
+        });
+        
+        return false;
+    });
+    
+    // ✅ AUTO LOAD ITEM ĐẦU TIÊN
+    setTimeout(function() {
+        const $firstItem = $('.ols-content-item[data-is-first="1"]');
+        if ($firstItem.length && $firstItem.data('has-access') === 1) {
+            $firstItem.find('.ols-toggle-content').first().trigger('click');
+        }
+    }, 500);
+    
+    // ✅ MUA KHÓA HỌC
+    $(document).on('click', '#ols-purchase-course-btn', function(e) {
+        e.preventDefault();
+        const $btn = $(this);
+        const courseId = $btn.data('course-id');
+        const price = $btn.data('price');
+        
+        if (!courseId || $btn.prop('disabled')) return;
+        
+        if (!confirm('Xác nhận mua khóa học với giá ' + formatCurrency(price) + '?\nBạn được truy cập trong 30 ngày.')) {
+            return;
+        }
+        
+        $btn.prop('disabled', true).html('<i class="ph ph-spinner ph-spin"></i> Đang xử lý...');
+        
+        $.post(olsAjax.ajaxurl, {
+            action: 'ols_purchase_course',
+            course_id: courseId,
+            nonce: olsAjax.nonce
+        })
+        .done(function(response) {
+            let res = response;
+            if (typeof response === 'string') {
+                const jsonMatch = response.match(/\{"success".*\}$/);
+                if (jsonMatch) {
+                    try {
+                        res = JSON.parse(jsonMatch[0]);
+                    } catch(e) {
+                        console.error('Parse error:', e);
+                    }
+                }
+            }
             
-            if (!courseId || $btn.prop('disabled')) return;
+            if (res.success) {
+                alert('🎉 ' + res.data.message);
+                if (res.data.new_balance !== undefined) {
+                    $('#user-balance').text(formatCurrency(res.data.new_balance));
+                }
+                setTimeout(() => location.reload(true), 1000);
+            } else {
+                alert('❌ ' + (res.data?.message || 'Lỗi không xác định'));
+                $btn.prop('disabled', false).html('<i class="ph ph-shopping-cart"></i> Mua toàn bộ khóa học - ' + formatCurrency(price));
+            }
+        })
+        .fail(function(xhr, status, error) {
+            console.error('Error:', {status, error});
             
-            if (!confirm('Xác nhận mua khóa học với giá ' + formatCurrency(price) + '?\nBạn được truy cập trong 30 ngày.')) {
+            if (xhr.responseText.includes('"success":true') && xhr.status === 200) {
+                alert('✅ Giao dịch thành công!');
+                setTimeout(() => location.reload(true), 1000);
                 return;
             }
             
-            $btn.prop('disabled', true).html('<i class="ph ph-spinner ph-spin"></i> Đang xử lý...');
-            
-            $.post(olsAjax.ajaxurl, {
-                action: 'ols_purchase_course',
-                course_id: courseId,
-                nonce: olsAjax.nonce
-            })
-            .done(function(response) {
-                // Handle mixed HTML+JSON response
-                let res = response;
-                if (typeof response === 'string') {
-                    const jsonMatch = response.match(/\{"success".*\}$/);
-                    if (jsonMatch) {
-                        try {
-                            res = JSON.parse(jsonMatch[0]);
-                        } catch(e) {
-                            console.error('Parse error:', e);
-                        }
-                    }
-                }
-                
-                if (res.success) {
-                    alert('🎉 ' + res.data.message);
-                    if (res.data.new_balance !== undefined) {
-                        $('#user-balance').text(formatCurrency(res.data.new_balance));
-                    }
-                    setTimeout(() => location.reload(true), 1000);
-                } else {
-                    alert('❌ ' + (res.data?.message || 'Lỗi không xác định'));
-                    $btn.prop('disabled', false).html('<i class="ph ph-shopping-cart"></i> Mua toàn bộ khóa học - ' + formatCurrency(price));
-                }
-            })
-            .fail(function(xhr, status, error) {
-                console.error('Error:', {status, error, response: xhr.responseText.substring(0, 500)});
-                
-                // Check if actually succeeded despite error
-                if (xhr.responseText.includes('"success":true') && xhr.status === 200) {
-                    alert('✅ Giao dịch thành công!\n\n(Có cảnh báo database nhưng không ảnh hưởng)');
-                    setTimeout(() => location.reload(true), 1000);
-                    return;
-                }
-                
-                let msg = 'Lỗi kết nối server';
-                if (xhr.responseText.includes('wp_ols_wallet_transactions')) {
-                    msg = 'Thiếu bảng transactions (không ảnh hưởng chức năng chính)';
-                }
-                
-                alert('❌ ' + msg);
-                $btn.prop('disabled', false).html('<i class="ph ph-shopping-cart"></i> Mua toàn bộ khóa học - ' + formatCurrency(price));
-            });
+            alert('❌ Lỗi kết nối server');
+            $btn.prop('disabled', false).html('<i class="ph ph-shopping-cart"></i> Mua toàn bộ khóa học - ' + formatCurrency(price));
         });
     });
+    
+    // ✅ CSS cho loading spinner
+    if (!$('#ols-inline-styles').length) {
+        $('<style id="ols-inline-styles">').text(`
+            .ols-loading-spinner {
+                display: inline-block;
+                width: 30px;
+                height: 30px;
+                border: 3px solid rgba(102, 126, 234, 0.3);
+                border-top-color: #667eea;
+                border-radius: 50%;
+                animation: ols-spin 0.8s linear infinite;
+            }
+            @keyframes ols-spin {
+                to { transform: rotate(360deg); }
+            }
+        `).appendTo('head');
+    }
+});
 </script>
 
 <?php endwhile; get_footer(); ?>
